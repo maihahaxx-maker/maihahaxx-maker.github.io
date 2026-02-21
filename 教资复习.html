@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教资综合素质真题练习</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: #fff; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; padding: 20px 0; }
+        .header h1 { font-size: 24px; margin-bottom: 8px; color: #00d4ff; }
+        .header p { color: #888; font-size: 13px; }
+        .nav-bar { display: flex; gap: 10px; margin-bottom: 15px; justify-content: center; }
+        .nav-btn { padding: 10px 20px; background: #252f3f; border: 1px solid #3a4a5f; border-radius: 8px; color: #aaa; cursor: pointer; font-size: 13px; transition: all 0.3s; }
+        .nav-btn:hover, .nav-btn.active { background: #00d4ff; color: #000; border-color: #00d4ff; }
+        .stats { display: flex; justify-content: center; gap: 20px; margin: 15px 0; flex-wrap: wrap; }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 24px; font-weight: bold; color: #00d4ff; }
+        .stat-label { font-size: 11px; color: #888; }
+        .progress-bar { background: #333; border-radius: 10px; height: 6px; margin: 15px 0; overflow: hidden; }
+        .progress { background: linear-gradient(90deg, #00d4ff, #00ff88); height: 100%; transition: width 0.3s; }
+        .question-card { background: #1e2a3a; border-radius: 16px; padding: 20px; margin: 15px 0; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .question-num { background: #00d4ff; color: #000; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .question-source { color: #666; font-size: 12px; }
+        .question-text { font-size: 16px; line-height: 1.7; margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { background: #252f3f; border: 2px solid #3a4a5f; border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 10px; }
+        .option:hover { border-color: #00d4ff; background: #2a3849; }
+        .option.selected { border-color: #00d4ff; background: rgba(0,212,255,0.15); }
+        .option.correct { border-color: #00ff88; background: rgba(0,255,136,0.15); }
+        .option.wrong { border-color: #ff4757; background: rgba(255,71,87,0.15); }
+        .option.disabled { pointer-events: none; }
+        .option-letter { width: 28px; height: 28px; border-radius: 50%; background: #3a4a5f; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; flex-shrink: 0; }
+        .option.selected .option-letter { background: #00d4ff; color: #000; }
+        .option.correct .option-letter { background: #00ff88; color: #000; }
+        .option.wrong .option-letter { background: #ff4757; color: #fff; }
+        .option-text { flex: 1; font-size: 14px; }
+        .result-panel { background: #252f3f; border-radius: 12px; padding: 16px; margin-top: 15px; display: none; }
+        .result-panel.show { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .result-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+        .result-correct { color: #00ff88; }
+        .result-wrong { color: #ff4757; }
+        .answer-display { margin-top: 12px; padding: 12px; background: #1a2332; border-radius: 8px; }
+        .answer-display p { margin: 6px 0; color: #aaa; font-size: 13px; }
+        .answer-display strong { color: #00d4ff; }
+        .analysis { margin-top: 12px; padding: 12px; background: #1e3a5f; border-radius: 8px; border-left: 3px solid #00d4ff; }
+        .analysis-title { color: #00d4ff; font-size: 13px; margin-bottom: 8px; font-weight: bold; }
+        .analysis-text { color: #ccc; font-size: 13px; line-height: 1.6; }
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #00d4ff, #0099cc); color: #000; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0,212,255,0.4); }
+        .btn-primary:disabled { background: #444; color: #888; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-secondary { background: #3a4a5f; color: #fff; }
+        .btn-secondary:hover { background: #4a5a6f; }
+        
+        /* 答题情况列表样式 */
+        .overview-card { background: #1e2a3a; border-radius: 16px; padding: 20px; margin: 15px 0; }
+        .overview-title { font-size: 18px; margin-bottom: 15px; text-align: center; }
+        .overview-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .q-num { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .q-num.correct { background: rgba(0,255,136,0.2); color: #00ff88; border: 1px solid #00ff88; }
+        .q-num.wrong { background: rgba(255,71,87,0.2); color: #ff4757; border: 1px solid #ff4757; }
+        .q-num.pending { background: #252f3f; color: #666; border: 1px solid #3a4a5f; }
+        .q-num:hover { transform: scale(1.1); }
+        
+        .overview-stats { display: flex; justify-content: center; gap: 30px; margin: 20px 0; padding: 15px; background: #252f3f; border-radius: 10px; }
+        .overview-stat { text-align: center; }
+        .overview-stat-num { font-size: 24px; font-weight: bold; }
+        .overview-stat-num.green { color: #00ff88; }
+        .overview-stat-num.red { color: #ff4757; }
+        .overview-stat-label { font-size: 12px; color: #888; }
+        
+        .overview-btns { display: flex; gap: 10px; margin-top: 15px; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 教资综合素质真题练习</h1>
+            <p>中学教师资格证考试 · 选择题专项训练</p>
+        </div>
+
+        <div class="nav-bar">
+            <button class="nav-btn active" onclick="showPractice()">练习</button>
+            <button class="nav-btn" onclick="showOverview()">答题情况</button>
+            <button class="nav-btn" onclick="showWrongQuestions()">错题重做</button>
+        </div>
+
+        <div id="practiceView">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-num" id="totalQuestions">0</div>
+                    <div class="stat-label">总题数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num" id="currentNum">0</div>
+                    <div class="stat-label">当前题号</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num" id="correctCount">0</div>
+                    <div class="stat-label">正确数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num" id="accuracy">0%</div>
+                    <div class="stat-label">正确率</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress" id="progress" style="width: 0%"></div>
+            </div>
+
+            <div id="questionArea">
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-num" id="questionNum">第1题</span>
+                        <span class="question-source" id="questionSource">2025上半年</span>
+                    </div>
+                    <div class="question-text" id="questionText">题目加载中...</div>
+                    <div class="options" id="optionsContainer"></div>
+                </div>
+
+                <div class="result-panel" id="resultPanel">
+                    <div class="result-title" id="resultTitle"></div>
+                    <div class="answer-display" id="answerDisplay"></div>
+                    <div class="analysis" id="analysisPanel">
+                        <div class="analysis-title">📖 答案解析</div>
+                        <div class="analysis-text" id="analysisText"></div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="submitBtn" onclick="submitAnswer()">确认答案</button>
+                    <button class="btn btn-secondary" id="nextBtn" onclick="nextQuestion()" style="display:none">下一题</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="overviewView" class="hidden">
+            <div class="overview-card">
+                <div class="overview-title">📊 答题情况总览</div>
+                <div class="overview-stats">
+                    <div class="overview-stat">
+                        <div class="overview-stat-num green" id="overviewCorrect">0</div>
+                        <div class="overview-stat-label">正确</div>
+                    </div>
+                    <div class="overview-stat">
+                        <div class="overview-stat-num red" id="overviewWrong">0</div>
+                        <div class="overview-stat-label">错误</div>
+                    </div>
+                    <div class="overview-stat">
+                        <div class="overview-stat-num" id="overviewPending">0</div>
+                        <div class="overview-stat-label">未答</div>
+                    </div>
+                </div>
+                <div class="overview-grid" id="overviewGrid"></div>
+                <div class="overview-btns">
+                    <button class="btn btn-primary" onclick="showPractice()">继续练习</button>
+                    <button class="btn btn-secondary" onclick="restart()">重新开始</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="wrongView" class="hidden">
+            <div class="overview-card">
+                <div class="overview-title">❌ 错题重做 (共 <span id="wrongCount">0</span> 题)</div>
+                <div id="wrongArea"></div>
+                <button class="btn btn-primary" onclick="startWrongPractice()" style="width:100%;margin-top:15px;">开始重做</button>
+                <button class="btn btn-secondary" onclick="showPractice()" style="width:100%;margin-top:10px;">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var questionBank = [
+            {year:"2025上半年",q:"1. 陶老师体会到：教材无非是个例子，只能作为教学的依据，想教得好，使学生受益，要靠教师的运用。关于陶老师的说法正确的是（ ）。①教师是教材的复制者 ②教师是教材的创造者③教师要站在学生的角度审视教材 ④教师要从教教科书向用教科书转变",options:["A．②③","B．②③④","C．①④","D．①②③④"],answer:1,解析:"教师是教材的创造者，要创造性使用教材"},
+            {year:"2025上半年",q:"2. 三位教师集体备课，三节课具有一样的导入、讨论题，教学过程，表明三位教师（ ）。",options:["A．未做到积极探索教学艺术","B．达到了教学效果的一致性","C．做到了教学设计的科学性","D．未做到专业发展的同伴合作"],answer:0,解析:"未做到积极探索教学艺术"},
+            {year:"2025上半年",q:"3. 李老师尽量保证学习基础不同的学生都有回答问题的机会，表明李老师注重（ ）。",options:["A．学生发展的互补性","B．学生发展的顺序性","C．学生发展的差异性","D．学生发展的不平衡性"],answer:2,解析:"尊重学生个体差异，因材施教"},
+            {year:"2025上半年",q:"4. 靳老师通过设置问题情境来引发学生的好奇，维持学生的学习意向，表明靳老师所处的专业发展阶段是（ ）。",options:["A．虚拟关注阶段","B．任务关注阶段","C．非关注阶段","D．生存关注阶段"],answer:1,解析:"任务关注阶段"},
+            {year:"2025上半年",q:"5. 李老师因王某没完成作业，午饭时间让王某留在教室写作业不准吃饭，李老师的做法（ ）。",options:["A．正确，帮学生改掉不良习惯","B．正确，教师有惩戒学生的权利","C．不正确，教师不能变相体罚学生","D．不正确，教师侵犯了学生的人格尊严"],answer:2,解析:"变相体罚学生是错误的"},
+            {year:"2025上半年",q:"6. 高中生陈某对学校记过处分不服，他可以向有关部门提出（ ）。",options:["A．申诉","B．复议","C．仲裁","D．诉讼"],answer:0,解析:"申诉"},
+            {year:"2025上半年",q:"7. 中学生王某擅自翻墙出学校被电动车撞伤，对此事故应当承担赔偿责任的是（ ）。",options:["A．学校","B．王某","C．班主任","D．电动车驾驶人"],answer:3,解析:"电动车驾驶人承担责任"},
+            {year:"2025上半年",q:"8. 对学校在安全事故中的责任，说法正确的是（ ）。",options:["A．只要发生安全事故，学校都要承担赔偿责任","B．学校有过错的，才承担相应责任","C．学校肯定没有过错","D．学校只需承担刑事责任"],answer:1,解析:"学校有过错才承担责任"},
+            {year:"2025上半年",q:"9. 根据相关法律，学校对有不良行为的未成年学生可采取的教育措施是（ ）。",options:["A．要求参加社会服务活动","B．予以训导","C．强迫转学","D．开除学籍"],answer:1,解析:"予以训导"},
+            {year:"2025上半年",q:"10. 教师李某收缴王某手机并宣读表白短信，斥责王某耍流氓，说法不正确的是（ ）。",options:["A．侵犯了隐私权","B．侵犯了荣誉权","C．侵犯了财产权","D．侵犯了名誉权"],answer:1,解析:"没有侵犯荣誉权"},
+            {year:"2025上半年",q:"11. 赵某上高一，暑假想参与社会实践，根据《未成年人保护法》，地点不包括（ ）。",options:["A．网吧","B．博物馆","C．科技馆","D．敬老院"],answer:0,解析:"网吧不允许未成年人进入"},
+            {year:"2025上半年",q:"12. 《中华人民共和国宪法》规定，中国特色社会主义最本质的特征是（ ）。",options:["A．公有制经济为主体","B．社会主义制度","C．社会主义市场经济","D．中国共产党领导"],answer:3,解析:"中国共产党领导"},
+            {year:"2025上半年",q:"13. 邓老师未经调查就批评晓海是贼，所违背的教师职业道德相同的是（ ）。",options:["A．师严然后道尊","B．仁者爱人，有礼者敬人","C．其身正，不令而行","D．耆艾而信，可以为师"],answer:1,解析:"关爱学生，尊重学生人格"},
+            {year:"2025上半年",q:"14. 新入职马老师向肖老师请教，肖老师的正确做法是（ ）。",options:["A．让马老师完全按照自己的教学设计","B．让马老师独自探索","C．推门听课并当场批评","D．和马老师商讨教学环节并确定教学方案"],answer:3,解析:"商讨确定教学方案"},
+            {year:"2025上半年",q:"15. 罗老师不分青红皂白就罚两人值日，违背的是（ ）。",options:["A．教育公正的对等性","B．教育惩戒的教育性","C．教育公正的实质性","D．教育惩戒的依法性"],answer:1,解析:"教育惩戒的教育性"},
+            {year:"2025上半年",q:"16. 王老师认为自己快退休不愿培训，未处理好的教师职业道德行为选择冲突是（ ）。",options:["A．境界冲突","B．立场冲突","C．善恶冲突","D．义利冲突"],answer:0,解析:"境界冲突"},
+            {year:"2025上半年",q:"17. 《两大世界体系的对话》的作者是（ ）。",options:["A．布鲁诺","B．伽利略","C．开普勒","D．伽莫夫"],answer:1,解析:"伽利略"},
+            {year:"2025上半年",q:"18. 傅科摆的作用是（ ）。",options:["A．显示潮汐的变化","B．解释摆的等时性","C．证实地球自转","D．测量引力常数"],answer:2,解析:"证实地球自转"},
+            {year:"2025上半年",q:"19. 良渚文化最具代表性的遗物是（ ）。",options:["A．彩陶","B．白陶","C．红陶","D．黑陶"],answer:3,解析:"黑陶"},
+            {year:"2025上半年",q:"20. 标志着第一次国共合作正式形成的是（ ）。",options:["A．国民党第一次全国代表大会","B．中共第二次全国代表大会","C．中共第三次全国代表大会","D．国民党第四次全国代表大会"],answer:0,解析:"国民党一大"},
+            {year:"2025上半年",q:"21. 同属于唐代山水田园诗人的是（ ）。",options:["A．陈子昂、王昌龄","B．贺知章、刘禹锡","C．孟浩然、韦应物","D．白居易、李商隐"],answer:2,解析:"孟浩然、韦应物"},
+            {year:"2025上半年",q:"22. 一个人可以被毁灭，但是不能被打败。这句话出自（ ）。",options:["A．《白鲸》、梅尔维尔","B．《老人与海》、海明威","C．《汤姆索亚历险记》、马克吐温","D．《了不起的盖茨比》、菲茨杰拉德"],answer:1,解析:"老人与海 海明威"},
+            {year:"2025上半年",q:"23. 发生在炎帝和黄帝之间，促成华夏民族第一次大融合的战争是（ ）。",options:["A．鸣条之战","B．阪泉之战","C．牧野之战","D．长平之战"],answer:1,解析:"阪泉之战"},
+            {year:"2025上半年",q:"24. 贝多芬的《英雄交响曲》是（ ）。",options:["A．第三交响曲","B．第五交响曲","C．第六交响曲","D．第九交响曲"],answer:0,解析:"第三交响曲"},
+            {year:"2025上半年",q:"25. 在Word文档中设置页码，不能实现的操作是（ ）。",options:["A．在页眉中插入页码","B．调整页码对齐方式","C．在已分节文档中修改页码格式","D．在未分节文档中插入不同数字类型页码"],answer:3,解析:"未分节文档不能插入不同数字类型"},
+            {year:"2025上半年",q:"26. 与音乐-舞蹈逻辑相同的是（ ）。",options:["A．产品-商品","B．正数-负数","C．母亲-女性","D．体操-体育"],answer:1,解析:"正数-负数是并列关系"},
+            {year:"2025上半年",q:"27. 与如果天气恶劣就推迟举办运动会意思相近的是（ ）。",options:["A．如果按时举办运动会，那么天气良好","B．如果推迟举办运动会，那么天气恶劣","C．如果天气良好，就按时举办运动会","D．即使天气恶劣，也按时举办运动会"],answer:0,解析:"否后推否前"},
+            // 2025下半年
+            {year:"2025下半年",q:"1. 有人认为在中学实施素质教育与升学考试之间有矛盾，只要升学考试存在素质教育就无法落实，这种说法是错误的理由是（ ）。",options:["A．升学考试可以替代素质教育","B．素质教育和升学考试并不对立","C．中学阶段不应实施素质教育","D．素质教育就用考试分数来评价"],answer:1,解析:"素质教育和升学考试并不对立"},
+            {year:"2025下半年",q:"2. 语文课上，李老师组织探究学习，让学生进行小组讨论。但发现学生讨论内容偏题、不感兴趣，李老师在探究学习中的教学控制没有依据（ ）。",options:["A．行为主义理论","B．人本主义教学理论","C．建构主义教学理论","D．①②③"],answer:1,解析:"人本主义教学理论和建构主义教学理论"},
+            {year:"2025下半年",q:"3. 郑老师用小本子记录班上每一位同学的作业笔记考试情况，以掌握学习并对学生进行有针对性的指导。这说明郑老师（ ）。",options:["A．关注学生发展的均衡性","B．关注学生发展的互补性","C．关注学生发展的全面性","D．关注学生发展的差异性"],answer:3,解析:"关注学生发展的差异性"},
+            {year:"2025下半年",q:"4. 45岁的田老师说刚评上高级教师，可以歇歇了，只要把课上完就行。田老师缺乏的是（ ）。",options:["A．开拓创新的态度","B．终身学习理念","C．勤学好问的品质","D．教学相长的理念"],answer:0,解析:"开拓创新的态度"},
+            {year:"2025下半年",q:"5. 依据中华人民共和国宪法，全国人民代表大会和地方各级人民代表大会每届任期分别为（ ）。",options:["A．十年与五年","B．五年与五年","C．五年与三年","D．三年与三年"],answer:1,解析:"五年与五年"},
+            {year:"2025下半年",q:"6. 王老师在某公立学校任教，依据中华人民共和国教师法对其实行的是（ ）。",options:["A．教师职员制","B．教师任命制","C．教师公务员制","D．教师聘任制"],answer:3,解析:"教师聘任制"},
+            {year:"2025下半年",q:"7. 初中教师赵某暴力伤害，被判处有期徒刑，由于表现好被提前释放。下列选项正确的是（ ）。",options:["A．丧失教师资格，不能继续在学校工作","B．保有教师资格，只能从事非教学工作","C．保有教师资格可以继续在学校工作","D．丧失教师资格可以在校从事非教学工作"],answer:0,解析:"丧失教师资格，不能继续在学校工作"},
+            {year:"2025下半年",q:"8. 校长黄某违规收费并对举报教师打击报复，依据中华人民共和国教师法，对校长黄某可给予（ ）。",options:["A．行政处分","B．行政处罚","C．刑事制裁","D．刑事处罚"],answer:0,解析:"行政处分"},
+            {year:"2025下半年",q:"9. 体育教师唐某情绪极易冲动，在一次体育课上学生杨某因身体不适无法完成规定动作，唐某将杨某踢伤。对于这起事故中的法律责任，说法正确的是（ ）。",options:["A．唐某独自承担责任","B．学校不承担任何责任","C．学校应承担过错责任","D．杨某应承担补充责任"],answer:2,解析:"学校应承担过错责任"},
+            {year:"2025下半年",q:"10. 初一学生王某因身体原因不能到校上学，其父母向有关部门提交休学申请。依据中华人民共和国义务教育法，有权批准该申请的是（ ）。",options:["A．当地乡镇人民政府或县级人民政府教育行政部门","B．当地县级政府或省级政府教育行政部门","C．所在学校或当地乡镇政府","D．所在学校或当地县级政府"],answer:0,解析:"当地乡镇人民政府或县级人民政府教育行政部门"},
+            {year:"2025下半年",q:"11. 未成年学生陈某的父母不依法履行监护职责，学校了解情况后为陈某申请了人身安全保护令。依据中华人民共和国未成年人保护法，依法作出人身安全保护令的机构是（ ）。",options:["A．教育行政部门","B．公安机关","C．人民法院","D．人民检察院"],answer:2,解析:"人民法院"},
+            {year:"2025下半年",q:"12. 初中教师陆某因私事与学生王某产生冲突，数月后在校外将王某打伤，应对王某所受人身伤害承担责任的是（ ）。",options:["A．王某","B．陆某","C．学校","D．学校和陆某"],answer:1,解析:"陆某"},
+            {year:"2025下半年",q:"13. 老师说学生能干的就不让班委干，班委能干的就让班长干，班长能干的老师就不干。选项与职业理念相符的是（ ）。",options:["A．其授业也，至诚恳恳","B．视徒如己，反己以教，则得教之情也","C．知之为知之，不知为不知","D．教育顺其性之所以深造之，各如其量可以"],answer:3,解析:"教育顺其性之所以深造之，各如其量可以"},
+            {year:"2025下半年",q:"14. 老师为了学生高考成绩只用优秀学生设计教学过程，表明了老师的什么冲突（ ）。",options:["A．善恶冲突","B．立场冲突","C．境界冲突","D．情感冲突"],answer:1,解析:"立场冲突"},
+            {year:"2025下半年",q:"15. 学生在课上交头接耳传递纸条，一个老师说为了关怀学生而不制止，说明老师犯了什么错误（ ）。",options:["A．教师公正的形式性","B．教师公正的可互换性","C．教师关怀的方法性","D．教师关怀的关系性"],answer:2,解析:"教师关怀的方法性"},
+            {year:"2025下半年",q:"16. 陶行知说学生与老师相互促进成为彼此的活人和有价值的人，这句话中没有体现教师职业幸福感中的什么性（ ）。",options:["A．精神性","B．集体性","C．关系性","D．有限性"],answer:3,解析:"有限性"},
+            {year:"2025下半年",q:"17. 毛泽东命名的第一辆汽车品牌是（ ）。",options:["A．红旗","B．解放","C．东风","D．跃进"],answer:1,解析:"解放"},
+            {year:"2025下半年",q:"18. 谁发明了银版摄影（ ）。",options:["A．爱迪生","B．达盖尔","C．蔡斯","D．卡尔"],answer:1,解析:"达盖尔"},
+            {year:"2025下半年",q:"19. 汉武帝时期，加强中原和西域的联系，下列不属于从西域引进中原的植物品种是（ ）。",options:["A．玉米","B．葡萄","C．苜蓿","D．石榴"],answer:0,解析:"玉米"},
+            {year:"2025下半年",q:"20. 毛泽东《渔家傲》雾满龙冈千嶂暗，齐声唤，前头捉了张辉瓒。反映的是哪个历史事件（ ）。",options:["A．第一次围剿","B．第二次围剿","C．第三次围剿","D．第四次围剿"],answer:0,解析:"第一次反围剿"},
+            {year:"2025下半年",q:"21. 下列河流中流入印度洋的是（ ）。",options:["A．澜沧江","B．沱沱河","C．额尔齐斯河","D．雅鲁藏布江"],answer:3,解析:"雅鲁藏布江"},
+            {year:"2025下半年",q:"22. 《伤寒杂病论》文献的著作年代是（ ）。",options:["A．春秋","B．战国","C．西汉","D．东汉"],answer:3,解析:"东汉"},
+            {year:"2025下半年",q:"23. 加西亚·马尔克斯的代表作是（ ）。",options:["A．变形记","B．绿房子","C．百年孤独","D．印第安人"],answer:2,解析:"《百年孤独》"},
+            {year:"2025下半年",q:"24. 下列历史建筑的建筑风格是（ ）。",options:["A．罗曼式","B．哥特式","C．巴洛克式","D．洛可可式"],answer:0,解析:"罗曼式"},
+            {year:"2025下半年",q:"25. 马拉松比赛标准距离是（ ）。",options:["A．21.125km","B．36.875km","C．42.195km","D．48.745km"],answer:2,解析:"42.195km"},
+            {year:"2025下半年",q:"26. 某次考试班上学生的分数近似服从正态分布，最高99分，最低50分，平均75分。在下列分数段中人数最多的是（ ）。",options:["A．60~69","B．70~79","C．80~89","D．90~99"],answer:1,解析:"70~79"},
+            {year:"2025下半年",q:"27. Excel某公式中引用了一组单元格(C3:C7,A2:F1)，总数是（ ）。",options:["A．12","B．16","C．4","D．8"],answer:0,解析:"12"},
+            {year:"2025下半年",q:"28. 下列选项中与四季-秋天逻辑一致的是（ ）。",options:["A．电器-电源","B．公路-铁路","C．气候-气温","D．住宅-房间"],answer:1,解析:"公路-铁路"},
+            {year:"2025下半年",q:"29. 所有影视作品都具有观赏性和有些影视作品能传递正能量，可得出（ ）。",options:["A．有些具有观赏性的影视作品不能传递正能量","B．有些具有观赏性的影视作品能传递正能量","C．有些能传递正能量的影视作品不具有观赏性","D．所有能传递正能量的影视作品都具有观赏性"],answer:1,解析:"有些具有观赏性的影视作品能传递正能量"},
+            {year:"2024下半年",q:"1. 面对学生迟到问题，三位老师做法都不正确，违背了（ ）。",options:["A．以人为本的学生观","B．学生是独特的人","C．学生具有独立意义","D．学生是发展的人"],answer:0,解析:"以人为本的学生观"},
+            {year:"2024下半年",q:"2. 创造性思维的特征不包括（ ）。",options:["A．独创性","B．反思性","C．批判性","D．坚韧性"],answer:3,解析:"坚韧性不属于创造性思维特征"},
+            {year:"2024下半年",q:"3. 唐老师组织跨学校教学活动，分别安排不同任务，体现了（ ）。",options:["A．从学习者转变为教授者","B．从反思者转变为执行者","C．从评价者转变为合作者","D．从单独教学转变为团队协作"],answer:3,解析:"团队协作"},
+            {year:"2024下半年",q:"4. 李老师经常考虑如何上好课，处于教师专业发展的（ ）阶段。",options:["A．关注生存","B．关注情境","C．关注学生","D．关注自我"],answer:1,解析:"关注情境阶段"},
+            {year:"2024下半年",q:"5. 老师对学生罚款，侵犯了学生的（ ）。",options:["A．财产权","B．受教育权","C．人身权","D．人格尊严"],answer:0,解析:"财产权"},
+            {year:"2024下半年",q:"6. 中学生庄某放学后被电动车撞伤应由（ ）承担赔偿责任。",options:["A．学校","B．庄某的监护人","C．班主任","D．电动车驾驶人"],answer:1,解析:"监护人承担责任"},
+            {year:"2024下半年",q:"7. 《深化新时代教育评价改革总体方案》对普通高中主要评价（ ）。",options:["A．学生全面发展","B．学业负担","C．社会满意度","D．教师专业发展"],answer:0,解析:"学生全面发展"},
+            {year:"2024下半年",q:"8. 班主任组织班干部搜查学生宿舍，侵犯了学生的（ ）。",options:["A．受教育权","B．人身自由权","C．隐私权","D．财产权"],answer:2,解析:"隐私权"},
+            {year:"2024下半年",q:"9. 教师陈某上课期间用手机经营网店，经批评教育后拒不改正，学校可以（ ）。",options:["A．警告","B．记过","C．解聘","D．罚款"],answer:2,解析:"解聘"},
+            {year:"2024下半年",q:"10. 双减工作目标不包括（ ）。",options:["A．学生过重作业负担1年内有效减轻","B．校外培训行为全面规范","C．取消所有考试","D．人民群众教育满意度明显提升"],answer:2,解析:"取消所有考试不是目标"},
+            {year:"2024下半年",q:"11. 根据《未成年人保护法》，说法不正确的是（ ）。",options:["A．不得隐匿、毁弃未成年人的信件","B．不得在学校吸烟饮酒","C．不得招用未满16周岁未成年人","D．可以私拆未成年人的信件"],answer:3,解析:"不得私拆未成年人信件"},
+            {year:"2024下半年",q:"12. 中华人民共和国人民检察院是国家的（ ）。",options:["A．法律监督机关","B．审判机关","C．立法机关","D．行政机关"],answer:0,解析:"法律监督机关"},
+            {year:"2024下半年",q:"13. 其身正不令而行体现教师职业道德规范中的（ ）。",options:["A．爱国守法","B．爱岗敬业","C．为人师表","D．终身学习"],answer:2,解析:"为人师表"},
+            {year:"2024下半年",q:"14. 教师公正的（ ）表现为等价交换原则。",options:["A．对等性","B．互换性","C．教育性","D．公平性"],answer:0,解析:"对等性"},
+            {year:"2024下半年",q:"15. 王老师把学生带到操场单独惩戒，没有违背教师关怀的（ ）。",options:["A．针对性","B．科学性","C．连续性","D．教育性"],answer:2,解析:"连续性"},
+            {year:"2024下半年",q:"16. 于老师加入演示实验，创办科普栏目，体现教师对学生的（ ）。",options:["A．专长力量","B．吸引力量","C．奖赏力量","D．强制力量"],answer:0,解析:"专长力量"},
+            {year:"2024下半年",q:"17. 下列省份与简称对应正确的是（ ）。",options:["A．海南-粤","B．广东-琼","C．河南-豫","D．云南-云"],answer:2,解析:"河南-豫"},
+            {year:"2024下半年",q:"18. 气象灾害预警信号中不包括（ ）。",options:["A．台风","B．暴雨","C．地震","D．高温"],answer:2,解析:"地震不属于气象灾害"},
+            {year:"2024下半年",q:"19. 下列文化出现先后顺序正确的是（ ）。",options:["A．河姆渡→良渚→龙山→二里头","B．良渚→河姆渡→龙山→二里头","C．龙山→河姆渡→良渚→二里头","D．二里头→龙山→良渚→河姆渡"],answer:0,解析:"河姆渡→良渚→龙山→二里头"},
+            {year:"2024下半年",q:"20. 退避三舍出自（ ）。",options:["A．楚庄王","B．晋文公","C．吴王阖闾","D．勾践"],answer:1,解析:"晋文公"},
+            {year:"2024下半年",q:"21. 最早述及小孔成像的著作是（ ）。",options:["A．老子","B．管子","C．孟子","D．墨经"],answer:3,解析:"墨经"},
+            {year:"2024下半年",q:"22. 街舞最早起源于（ ）。",options:["A．英国","B．法国","C．美国","D．日本"],answer:2,解析:"美国"},
+            {year:"2024下半年",q:"23. 新中国具有临时宪法性质的文件是（ ）。",options:["A．中华人民共和国宪法","B．共同纲领","C．民法典","D．刑法"],answer:1,解析:"共同纲领"},
+            {year:"2024下半年",q:"24. 瑟的弦数最多为（ ）。",options:["A．23弦","B．25弦","C．50弦","D．45弦"],answer:1,解析:"25弦"},
+            {year:"2024下半年",q:"25. Excel中不属于求平均值的是（ ）。",options:["A．COUNTIFS","B．AVERAGE","C．VAR","D．MAX"],answer:3,解析:"MAX是求最大值"},
+            {year:"2024下半年",q:"26. 在因特网中（ ）。",options:["A．一台主机可以有多个IP地址","B．一个合法外部IP只能分配给一台主机","C．多个合法外部IP可分配给一台主机","D．一个IP只能对应一个主机名"],answer:0,解析:"一台主机可有多个IP"},
+            {year:"2024下半年",q:"27. 与湖泊-高原湖泊-青海湖逻辑相同的是（ ）。",options:["A．书-历史书-汉书","B．蔬菜-番茄-黄瓜","C．教师-中学教师-校长","D．球-乒乓球-地球"],answer:0,解析:"包含关系"},
+            {year:"2024下半年",q:"28. 数字推理：12,30,84,246,?,2190",options:["A．732","B．246","C．738","D．730"],answer:0,解析:"12×3-6=30,30×3-6=84,84×3-6=246,246×3-6=732"},
+            {year:"2024上半年",q:"1. 卢老师背着学生走到让学生自己走，体现了（ ）。",options:["A．学生是责权的主体","B．学生是独特的人","C．学生是学习的主体","D．学生是发展的人"],answer:2,解析:"学生是学习的主体"},
+            {year:"2024上半年",q:"2. 学校只注重成绩，忽略其他发展，违背了（ ）。",options:["A．均衡发展","B．全面发展","C．顺序发展","D．跨越式发展"],answer:1,解析:"全面发展"},
+            {year:"2024上半年",q:"3. 张老师关注人，体现学科的（ ）。",options:["A．教学效率低下","B．把化学课上成历史课","C．分散学生注意力","D．育人价值"],answer:3,解析:"学科育人价值"},
+            {year:"2024上半年",q:"4. 王老师将地方戏曲引入课堂，具备（ ）。",options:["A．校本研修能力","B．课程开发意识","C．教学反思能力","D．艺术创作能力"],answer:1,解析:"课程开发意识"},
+            {year:"2024上半年",q:"5. 教育费附加由（ ）统筹管理。",options:["A．财政部门","B．教育行政部门","C．税务部门","D．审计部门"],answer:1,解析:"教育行政部门"},
+            {year:"2024上半年",q:"6. 王校长认为教师只做好教学就行，违背了教师（ ）。",options:["A．教学权","B．科研权","C．民主管理权","D．培训权"],answer:2,解析:"民主管理权"},
+            {year:"2024上半年",q:"7. 县级以上政府应根据（ ）制定学校设置规划。",options:["A．经济发展水平","B．适龄儿童少年数量和分布状况","C．财政收入","D．学校条件"],answer:1,解析:"适龄儿童少年数量和分布状况"},
+            {year:"2024上半年",q:"8. 贾某体罚孩子，（ ）可以劝诫制止。",options:["A．居民委员会","B．民政部门","C．学校","D．公安机关"],answer:0,解析:"居民委员会"},
+            {year:"2024上半年",q:"9. 班主任发现学生旷课后应（ ）。",options:["A．直接开除","B．通知家长","C．报警","D．置之不理"],answer:1,解析:"通知家长"},
+            {year:"2024上半年",q:"10. 学生不守纪律造成伤害，应承担法律责任的是（ ）。",options:["A．学生","B．学校","C．老师","D．实验员"],answer:0,解析:"学生"},
+            {year:"2024上半年",q:"11. 宪法修改须由全国人大（ ）以上多数通过。",options:["A．二分之一","B．三分之二","C．四分之三","D．全部"],answer:1,解析:"三分之二"},
+            {year:"2024上半年",q:"12. 教师向教育行政部门申诉，应在（ ）日内处理。",options:["A．15","B．30","C．60","D．90"],answer:1,解析:"30日"},
+            {year:"2024上半年",q:"13. 师生关系具有（ ）性。",options:["A．权威","B．平等","C．依赖","D．对立"],answer:1,解析:"平等"},
+            {year:"2024上半年",q:"14. 曾老师不联系家长，违背教师职业义务的（ ）。",options:["A．公正性","B．教育性","C．自觉性","D．精神性"],answer:2,解析:"自觉性"},
+            {year:"2024上半年",q:"15. 爱之能勿劳乎体现教师职业道德规范中的（ ）。",options:["A．爱国守法","B．爱岗敬业","C．教书育人","D．为人师表"],answer:2,解析:"教书育人"},
+            {year:"2024上半年",q:"16. 蒋老师做法体现教师良心的（ ）。",options:["A．内在性","B．对等性","C．集体性","D．教育性"],answer:0,解析:"内在性"},
+            {year:"2024上半年",q:"17. 省份与简称对应不正确的是（ ）。",options:["A．海南-琼","B．广东-粤","C．广西-桂","D．河南-豫"],answer:1,解析:"广东-粤"},
+            {year:"2024上半年",q:"18. 气象灾害预警信号一般有（ ）种颜色。",options:["A．2","B．3","C．4","D．5"],answer:2,解析:"4种"},
+            {year:"2024上半年",q:"19. 文化出现先后顺序正确的是（ ）。",options:["A．河姆渡→良渚→龙山→二里头","B．良渚→河姆渡→龙山→二里头","C．龙山→河姆渡→良渚→二里头","D．二里头→龙山→良渚→河姆渡"],answer:0,解析:"河姆渡→良渚→龙山→二里头"},
+            {year:"2024上半年",q:"20. 退避三舍发生在（ ）时期。",options:["A．春秋","B．战国","C．秦朝","D．汉朝"],answer:0,解析:"春秋"},
+            {year:"2024上半年",q:"21. 最早述及小孔成像的著作是（ ）。",options:["A．老子","B．墨经","C．庄子","D．韩非子"],answer:1,解析:"墨经"},
+            {year:"2024上半年",q:"22. 街舞最早起源于（ ）。",options:["A．英国","B．法国","C．美国纽约","D．日本"],answer:2,解析:"美国纽约"},
+            {year:"2024上半年",q:"23. 具有临时宪法性质的文件是（ ）。",options:["A．共同纲领","B．宪法","C．民法通则","D．刑法"],answer:0,解析:"共同纲领"},
+            {year:"2024上半年",q:"24. 瑟的弦数最多为（ ）。",options:["A．23弦","B．25弦","C．30弦","D．50弦"],answer:1,解析:"25弦"},
+            {year:"2024上半年",q:"25. 区分度是指测验对考生的（ ）能够区分的程度。",options:["A．不同水平","B．不同家庭","C．不同学校","D．不同地区"],answer:0,解析:"不同水平"},
+            {year:"2024上半年",q:"26. Excel中用于求平均值的函数是（ ）。",options:["A．SUM","B．AVERAGE","C．MAX","D．COUNT"],answer:1,解析:"AVERAGE"},
+            {year:"2024上半年",q:"27. Word中若文档包含多种字号，则字号框显示（ ）。",options:["A．最大字号","B．最小字号","C．空白","D．第一个字号"],answer:2,解析:"空白"},
+            {year:"2024上半年",q:"28. 概念湖泊与高原湖泊的关系是（ ）。",options:["A．全同关系","B．包含关系","C．交叉关系","D．全异关系"],answer:1,解析:"包含关系"},
+            {year:"2024上半年",q:"29. 数字推理：（ ）×3-6=2190",options:["A．732","B．246","C．738","D．730"],answer:0,解析:"732×3-6=2190"},
+            {year:"2023上半年",q:"1. 张老师考虑学生需求和接受度，符合教师专业发展（ ）阶段。",options:["A．非关注","B．生存关注","C．任务关注","D．自我更新"],answer:3,解析:"自我更新阶段"},
+            {year:"2023上半年",q:"2. 刘老师利用音乐旋律重组知识，体现了（ ）。",options:["A．学生发展的多样性","B．教学内容的关联性","C．教学方法的艺术性","D．学生认知规律"],answer:1,解析:"教学内容的关联性"},
+            {year:"2023上半年",q:"3. 陈老师根据不同成绩学生制定不同计划，体现了（ ）。",options:["A．个别差异性","B．不平衡性","C．未完成性","D．阶段性"],answer:0,解析:"个别差异性"},
+            {year:"2023上半年",q:"4. 罗老师提炼新教学设计思路，体现罗老师是（ ）。",options:["A．引导者","B．建设者","C．研究者","D．开放型教师"],answer:2,解析:"教育教学的研究者"},
+            {year:"2023上半年",q:"5. 国务院行使的职权是（ ）。",options:["A．解释宪法","B．制定法律","C．规定行政措施","D．解释法律"],answer:2,解析:"规定行政措施"},
+            {year:"2023上半年",q:"6. 社会青年到学校寻衅滋事，应由（ ）处罚。",options:["A．学校","B．教育局","C．公安机关","D．法院"],answer:2,解析:"公安机关"},
+            {year:"2023上半年",q:"7. 教师对学校处理不服，可以向（ ）提出申诉。",options:["A．学校","B．教育局","C．人事部门","D．法院"],answer:1,解析:"教育局"},
+            {year:"2023上半年",q:"8. 教科书价格由（ ）确定。",options:["A．国务院","B．省自治区直辖市","C．教育部","D．学校"],answer:1,解析:"省自治区直辖市"},
+            {year:"2023上半年",q:"9. 对有严重不良行为未成年人可送（ ）接受专门教育。",options:["A．普通学校","B．专门学校","C．工读学校","D．职业学校"],answer:1,解析:"专门学校"},
+            {year:"2023上半年",q:"10. 对于辍学未成年人，学校应当（ ）。",options:["A．置之不理","B．开除学籍","C．劝返复学","D．强制入学"],answer:2,解析:"劝返复学"},
+            {year:"2023上半年",q:"11. 未成年人的父母不得（ ）。",options:["A．关心爱护","B．教育引导","C．放任辍学","D．抚养教育"],answer:2,解析:"放任辍学"},
+            {year:"2023上半年",q:"12. 学生自行到校玩耍摔伤，应由（ ）负责任。",options:["A．学校","B．学生","C．班主任","D．家长"],answer:1,解析:"学生自己"},
+            {year:"2023上半年",q:"13. 教师职业道德不同于医生，体现（ ）。",options:["A．全面性","B．稳定性","C．独特性","D．基准性"],answer:2,解析:"独特性"},
+            {year:"2023上半年",q:"14. 可以与人终日而不倦者其惟学乎体现（ ）。",options:["A．为人师表","B．教书育人","C．终身学习","D．关爱学生"],answer:2,解析:"终身学习"},
+            {year:"2023上半年",q:"15. 教师受记过处分的期限为（ ）个月。",options:["A．6","B．12","C．18","D．24"],answer:1,解析:"12个月"},
+            {year:"2023上半年",q:"16. 余老师做法说明存在（ ）冲突。",options:["A．道德情感","B．道德意志","C．道德认知","D．道德信念"],answer:2,解析:"道德认知"},
+            {year:"2023上半年",q:"17. 年轻数学家最高荣誉的奖项是（ ）。",options:["A．菲尔兹奖","B．诺贝尔奖","C．普利策奖","D．奥斯卡奖"],answer:0,解析:"菲尔兹奖"},
+            {year:"2023上半年",q:"18. 波斯帝国的建立者是（ ）。",options:["A．居鲁士","B．大流士","C．阿育王","D．克洛维"],answer:0,解析:"居鲁士"},
+            {year:"2023上半年",q:"19. 《别云间》是明代（ ）的作品。",options:["A．文天祥","B．夏完淳","C．陈子龙","D．龚自珍"],answer:1,解析:"夏完淳"},
+            {year:"2023上半年",q:"20. 《欧也妮葛朗台》的作者是（ ）。",options:["A．莎士比亚","B．巴尔扎克","C．托尔斯泰","D．雨果"],answer:1,解析:"巴尔扎克"},
+            {year:"2023上半年",q:"21. 四面楚歌与（ ）有关。",options:["A．毛遂","B．项羽","C．蔺相如","D．屈原"],answer:1,解析:"项羽"},
+            {year:"2023上半年",q:"22. 宣纸名称由来与（ ）有关。",options:["A．产地","B．材质","C．颜色","D．用途"],answer:0,解析:"产地"},
+            {year:"2023上半年",q:"23. 爵士音乐源于（ ）。",options:["A．英国","B．法国","C．美国","D．德国"],answer:2,解析:"美国"},
+            {year:"2023上半年",q:"24. 红军过草地未经过（ ）。",options:["A．松潘县","B．红原县","C．若尔盖县","D．平昌县"],answer:3,解析:"平昌县"},
+            {year:"2023上半年",q:"25. 数据54,66,73,74,77,78,81,83,87的中位数是（ ）。",options:["A．74","B．77","C．78","D．81"],answer:1,解析:"77"},
+            {year:"2023上半年",q:"26. Excel中AVERAGE函数的功能是（ ）。",options:["A．求和","B．求平均值","C．求最大值","D．计数"],answer:1,解析:"求平均值"},
+            {year:"2023上半年",q:"27. Word中选定多种字号，字号框显示（ ）。",options:["A．最大字号","B．最小字号","C．空白","D．默认字号"],answer:2,解析:"空白"},
+            {year:"2023上半年",q:"28. 汽水与饮料的关系是（ ）。",options:["A．包含关系","B．全同关系","C．交叉关系","D．全异关系"],answer:0,解析:"包含关系"},
+            {year:"2023上半年",q:"29. 图形推理：最后一组图线出外面图形的条数应为（ ）。",options:["A．1","B．2","C．3","D．4"],answer:3,解析:"4条"}
+        ];
+
+        var currentIndex = 0;
+        var correctCount = 0;
+        var selectedAnswer = -1;
+        var hasAnswered = false;
+        var answers = []; // 存储每题的答题结果: null-未答, true-正确, false-错误
+        var wrongQuestionIndices = []; // 错题索引
+        var isWrongMode = false;
+
+        function init() {
+            answers = new Array(questionBank.length).fill(null);
+            showPractice();
+        }
+
+        function showPractice() {
+            document.getElementById('practiceView').classList.remove('hidden');
+            document.getElementById('overviewView').classList.add('hidden');
+            document.getElementById('wrongView').classList.add('hidden');
+            document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            document.querySelectorAll('.nav-btn')[1].classList.remove('active');
+            document.querySelectorAll('.nav-btn')[2].classList.remove('active');
+            isWrongMode = false;
+            showQuestion();
+        }
+
+        function showOverview() {
+            document.getElementById('practiceView').classList.add('hidden');
+            document.getElementById('overviewView').classList.remove('hidden');
+            document.getElementById('wrongView').classList.add('hidden');
+            document.querySelectorAll('.nav-btn')[0].classList.remove('active');
+            document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            document.querySelectorAll('.nav-btn')[2].classList.remove('active');
+            renderOverview();
+        }
+
+        function showWrongQuestions() {
+            document.getElementById('practiceView').classList.add('hidden');
+            document.getElementById('overviewView').classList.add('hidden');
+            document.getElementById('wrongView').classList.remove('hidden');
+            document.querySelectorAll('.nav-btn')[0].classList.remove('active');
+            document.querySelectorAll('.nav-btn')[1].classList.remove('active');
+            document.querySelectorAll('.nav-btn')[2].classList.add('active');
+            renderWrongQuestions();
+        }
+
+        function renderWrongQuestions() {
+            wrongQuestionIndices = [];
+            for (var i = 0; i < answers.length; i++) {
+                if (answers[i] === false) {
+                    wrongQuestionIndices.push(i);
+                }
+            }
+            document.getElementById('wrongCount').textContent = wrongQuestionIndices.length;
+            var html = '<div style="padding:15px;color:#888;text-align:center;">';
+            if (wrongQuestionIndices.length === 0) {
+                html += '恭喜你！还没有错题！';
+            } else {
+                for (var i = 0; i < wrongQuestionIndices.length; i++) {
+                    var idx = wrongQuestionIndices[i];
+                    html += '<div style="padding:10px;background:#252f3f;margin:5px 0;border-radius:8px;">' +
+                        (i+1) + '. ' + questionBank[idx].q.substring(0, 40) + '...</div>';
+                }
+            }
+            html += '</div>';
+            document.getElementById('wrongArea').innerHTML = html;
+        }
+
+        function startWrongPractice() {
+            if (wrongQuestionIndices.length === 0) {
+                alert('没有错题需要重做！');
+                return;
+            }
+            isWrongMode = true;
+            currentIndex = 0;
+            showQuestion();
+        }
+
+        function renderOverview() {
+            var correct = 0, wrong = 0, pending = 0;
+            for (var i = 0; i < answers.length; i++) {
+                if (answers[i] === true) correct++;
+                else if (answers[i] === false) wrong++;
+                else pending++;
+            }
+            document.getElementById('overviewCorrect').textContent = correct;
+            document.getElementById('overviewWrong').textContent = wrong;
+            document.getElementById('overviewPending').textContent = pending;
+
+            var html = '';
+            for (var i = 0; i < questionBank.length; i++) {
+                var cls = 'pending';
+                if (answers[i] === true) cls = 'correct';
+                else if (answers[i] === false) cls = 'wrong';
+                html += '<div class="q-num ' + cls + '" onclick="jumpToQuestion(' + i + ')">' + (i+1) + '</div>';
+            }
+            document.getElementById('overviewGrid').innerHTML = html;
+        }
+
+        function jumpToQuestion(idx) {
+            currentIndex = idx;
+            showPractice();
+        }
+
+        function showQuestion() {
+            var idx = isWrongMode ? wrongQuestionIndices[currentIndex] : currentIndex;
+            if (idx === undefined) {
+                if (isWrongMode) {
+                    alert('错题重做完成！');
+                    showWrongQuestions();
+                }
+                return;
+            }
+
+            var q = questionBank[idx];
+            document.getElementById('questionNum').textContent = '第' + (currentIndex + 1) + '题';
+            document.getElementById('questionSource').textContent = q.year;
+            document.getElementById('questionText').textContent = q.q;
+            
+            var opts = '';
+            for (var i = 0; i < q.options.length; i++) {
+                opts += '<div class="option" data-index="' + i + '" onclick="selectOption(' + i + ')">' +
+                    '<span class="option-letter">' + String.fromCharCode(65 + i) + '</span>' +
+                    '<span class="option-text">' + q.options[i] + '</span></div>';
+            }
+            document.getElementById('optionsContainer').innerHTML = opts;
+            
+            document.getElementById('resultPanel').classList.remove('show');
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            selectedAnswer = -1;
+            hasAnswered = false;
+            
+            updateStats();
+        }
+
+        function selectOption(index) {
+            if (hasAnswered) return;
+            selectedAnswer = index;
+            var opts = document.querySelectorAll('.option');
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].classList.toggle('selected', i === index);
+            }
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function submitAnswer() {
+            if (selectedAnswer === -1 || hasAnswered) return;
+            hasAnswered = true;
+            
+            var idx = isWrongMode ? wrongQuestionIndices[currentIndex] : currentIndex;
+            var q = questionBank[idx];
+            var isCorrect = selectedAnswer === q.answer;
+            
+            if (isCorrect) {
+                correctCount++;
+                answers[idx] = true;
+            } else {
+                answers[idx] = false;
+            }
+            
+            var opts = document.querySelectorAll('.option');
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].classList.add('disabled');
+                if (i === q.answer) {
+                    opts[i].classList.add('correct');
+                } else if (i === selectedAnswer && !isCorrect) {
+                    opts[i].classList.add('wrong');
+                }
+            }
+            
+            var resultTitle = document.getElementById('resultTitle');
+            resultTitle.innerHTML = isCorrect 
+                ? '<span class="result-correct">回答正确</span>' 
+                : '<span class="result-wrong">回答错误</span>';
+            
+            document.getElementById('answerDisplay').innerHTML = 
+                '<p>你的答案：<strong>' + String.fromCharCode(65 + selectedAnswer) + '</strong></p>' +
+                '<p>正确答案：<strong>' + String.fromCharCode(65 + q.answer) + '</strong></p>';
+            
+            document.getElementById('analysisText').textContent = q.解析;
+            
+            document.getElementById('resultPanel').classList.add('show');
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'block';
+            
+            updateStats();
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (isWrongMode) {
+                if (currentIndex >= wrongQuestionIndices.length) {
+                    alert('错题重做完成！');
+                    showWrongQuestions();
+                    return;
+                }
+            } else {
+                if (currentIndex >= questionBank.length) {
+                    showOverview();
+                    return;
+                }
+            }
+            showQuestion();
+        }
+
+        function updateStats() {
+            if (isWrongMode) {
+                document.getElementById('totalQuestions').textContent = wrongQuestionIndices.length;
+                document.getElementById('currentNum').textContent = currentIndex + 1;
+            } else {
+                document.getElementById('totalQuestions').textContent = questionBank.length;
+                document.getElementById('currentNum').textContent = currentIndex + 1;
+            }
+            document.getElementById('correctCount').textContent = correctCount;
+            
+            var total = isWrongMode ? (currentIndex + 1) : (currentIndex + 1);
+            var acc = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+            document.getElementById('accuracy').textContent = acc + '%';
+            
+            var progressTotal = isWrongMode ? wrongQuestionIndices.length : questionBank.length;
+            document.getElementById('progress').style.width = ((currentIndex + 1) / progressTotal * 100) + '%';
+        }
+
+        function restart() {
+            currentIndex = 0;
+            correctCount = 0;
+            selectedAnswer = -1;
+            hasAnswered = false;
+            answers = new Array(questionBank.length).fill(null);
+            isWrongMode = false;
+            showPractice();
+        }
+
+        init();
+    </script>
+</body>
+</html>
